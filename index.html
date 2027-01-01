@@ -157,7 +157,7 @@
         }
     </style>
 </head>
-<body class="relative w-full h-screen flex flex-col items-center justify-between overflow-hidden">
+<body class="relative w-full h-[100dvh] flex flex-col items-center justify-between overflow-hidden">
 
     <!-- Dekoratif Arka Plan -->
     <div class="bg-pattern fixed inset-0 pointer-events-none z-0"></div>
@@ -238,7 +238,7 @@
     </header>
 
     <!-- Ana Oyun Alanı (Canvas) -->
-    <main id="gameArea" class="relative z-10 flex-1 w-full max-w-2xl flex items-center justify-center cursor-pointer">
+    <main id="gameArea" class="relative z-10 flex-1 w-full max-w-2xl min-h-[260px] flex items-center justify-center cursor-pointer">
         <canvas id="gameCanvas"></canvas>
 
         <!-- Yüzen Geri Bildirimler Container -->
@@ -598,8 +598,8 @@
         function resizeCanvas() {
             const rect = gameArea.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
-            canvasWidth = rect.width;
-            canvasHeight = rect.height;
+            canvasWidth = rect.width || window.innerWidth;
+            canvasHeight = rect.height || Math.max(300, window.innerHeight - 210);
             canvas.width = canvasWidth * dpr;
             canvas.height = canvasHeight * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -607,6 +607,7 @@
         }
 
         window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
         resizeCanvas();
 
         // --- Maskot Tepkileri ---
