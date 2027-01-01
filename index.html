@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kutu Kutu: Denge Kulesi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Yumuşak hatlı marka fontu (Fredoka) ve yardımcı font (Plus Jakarta Sans / Gilroy benzeri) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        krem: '#FAF5EB',
+                        lacivert: '#1B2D5D',
+                        kirmizi: '#D85C30',
+                        sari: '#E19F37',
+                        yesil: '#4C724D',
+                        mavi: '#34A853',
+                        gokmavi: '#34A853',
+                        ahsap: '#E3B986',
+                        ahsapKoyu: '#C89B65'
+                    },
+                    fontFamily: {
+                        brand: ['Fredoka', 'sans-serif'],
+                        ui: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF5EB;
+            color: #1B2D5D;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Maskot Gelişmiş Animasyonları */
+        @keyframes mascotIdle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        @keyframes leafWiggle {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(10deg); }
+        }
+        @keyframes armWave {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-22deg); }
+        }
+        @keyframes armClapLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(35deg) translate(6px, -6px); }
+        }
+        @keyframes armClapRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-35deg) translate(-6px, -6px); }
+        }
+        @keyframes mascotJump {
+            0% { transform: translateY(0) scale(1, 1); }
+            25% { transform: translateY(-34px) scale(0.9, 1.1) rotate(-6deg); }
+            50% { transform: translateY(-42px) scale(1.06, 0.94) rotate(6deg); }
+            75% { transform: translateY(-12px) scale(0.98, 1.02) rotate(-2deg); }
+            100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+        }
+        @keyframes mascotClap {
+            0%, 100% { transform: translateY(0) scale(1); }
+            25% { transform: translateY(-12px) scale(1.06); }
+            50% { transform: translateY(0) scale(0.97); }
+            75% { transform: translateY(-10px) scale(1.05); }
+        }
+        @keyframes mascotNervous {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-3px) rotate(-2deg); }
+            75% { transform: translateX(3px) rotate(2deg); }
+        }
+        @keyframes mascotSad {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            20% { transform: translateY(3px) rotate(-9deg); }
+            45% { transform: translateY(4px) rotate(8deg); }
+            70% { transform: translateY(3px) rotate(-5deg); }
+        }
+        @keyframes toastInOut {
+            0% { opacity: 0; transform: translate(-50%, -20px) scale(0.85); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+            85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -18px) scale(0.9); }
+        }
+        .mascot-idle { animation: mascotIdle 2.1s ease-in-out infinite; }
+        .mascot-jump { animation: mascotJump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1); }
+        .mascot-clap { animation: mascotClap 0.65s ease-in-out 2; }
+        .mascot-nervous { animation: mascotNervous 0.22s linear infinite; }
+        .mascot-sad { animation: mascotSad 0.9s ease-in-out 2; }
+
+        .leaf-anim { transform-origin: 60px 36px; animation: leafWiggle 1.8s ease-in-out infinite; }
+        .arm-wave { transform-origin: 94px 64px; animation: armWave 1.4s ease-in-out infinite; }
+        .clapping .arm-left { transform-origin: 28px 72px; animation: armClapLeft 0.28s ease-in-out infinite; }
+        .clapping .arm-right { transform-origin: 92px 64px; animation: armClapRight 0.28s ease-in-out infinite; }
+
+        .reward-toast {
+            animation: toastInOut 2.6s ease-in-out forwards;
+        }
+
+        /* Yüzen Geri Bildirim Yazısı */
+        @keyframes floatUpFade {
+            0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+            20% { opacity: 1; transform: translate(-50%, -15px) scale(1.1); }
+            80% { opacity: 1; transform: translate(-50%, -45px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -70px) scale(0.9); }
+        }
+        .floating-text {
+            animation: floatUpFade 0.95s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* Buton 3D Oyuncak Efekti */
+        .btn-toy {
+            box-shadow: 0 5px 0 #0F1A38, 0 8px 16px rgba(27, 45, 93, 0.2);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .btn-toy:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #0F1A38, 0 3px 6px rgba(27, 45, 93, 0.15);
+        }
+        .btn-toy-green {
+            box-shadow: 0 5px 0 #269B3B, 0 8px 16px rgba(76, 217, 100, 0.3);
+        }
+        .btn-toy-green:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #269B3B;
+        }
+
+        /* Konfeti Arka Plan Noktaları */
+        .bg-pattern {
+            background-image: 
+                radial-gradient(#FFCC00 1.5px, transparent 1.5px),
+                radial-gradient(#4CD964 1.5px, transparent 1.5px),
+                radial-gradient(#FF3B30 1.2px, transparent 1.2px);
+            background-size: 90px 90px, 120px 120px, 150px 150px;
+            background-position: 0 0, 45px 45px, 20px 70px;
+            opacity: 0.25;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="relative w-full h-screen flex flex-col items-center justify-between overflow-hidden">
+
+    <!-- Dekoratif Arka Plan -->
+    <div class="bg-pattern fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Üst Başlık ve Bilgi Paneli -->
+    <header class="relative z-20 w-full max-w-2xl px-4 pt-3 pb-2 flex flex-col gap-2">
+        <!-- Marka Başlığı ve Ses Butonu -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <!-- Birebir Orijinal Kutu Kutu SVG Logo (Lacivert Outline Üçlü Küp) -->
+                <svg class="w-11 h-11 flex-shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Üst Küp -->
+                    <path d="M60 10L86 24L60 38L34 24L60 10Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M34 24L60 38V66L34 52V24Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M86 24L60 38V66L86 52V24Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- Yıldız (Üst küp sağ yüz) -->
+                    <path d="M73 36L75.2 41.2L80.8 41.6L76.6 45.2L77.9 50.6L73 47.7L68.1 50.6L69.4 45.2L65.2 41.6L70.8 41.2L73 36Z" fill="#1B2D5D"/>
+                    <!-- Sol Alt Küp -->
+                    <path d="M34 52L60 66L34 80L8 66L34 52Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M8 66L34 80V108L8 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M60 66L34 80V108L60 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- Daire (Sol alt küp sol yüz) -->
+                    <ellipse cx="21" cy="87" rx="7" ry="8" fill="#1B2D5D"/>
+                    <!-- Sağ Alt Küp -->
+                    <path d="M86 52L112 66L86 80L60 66L86 52Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M60 66L86 80V108L60 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M112 66L86 80V108L112 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="5" stroke-linejoin="round"/>
+                    <!-- Üçgen (Sağ alt küp sağ yüz) -->
+                    <path d="M99 77L106 94H92L99 77Z" fill="#1B2D5D"/>
+                </svg>
+                <div class="leading-none">
+                    <h1 class="font-brand text-xl sm:text-2xl font-bold text-lacivert tracking-tight">Kutu Kutu</h1>
+                    <p class="text-[9px] sm:text-[10px] font-bold text-lacivert uppercase tracking-[0.22em] mt-0.5">AHŞAP OYUNCAK</p>
+                </div>
+            </div>
+
+            <!-- Sağ Üst: Ses Aç/Kapa & 2x Rozet Göstergesi -->
+            <div class="flex items-center gap-2">
+                <div id="bonusBadgePill" class="hidden px-2.5 py-1 rounded-xl bg-sari/25 border-2 border-sari text-lacivert text-xs font-extrabold">
+                    ★ 2x Puan
+                </div>
+                <button id="soundToggle" aria-label="Sesi Aç/Kapat" class="p-2.5 rounded-xl bg-white/90 border-2 border-lacivert/15 text-lacivert shadow-sm hover:bg-white active:scale-95 transition">
+                    <svg id="iconSoundOn" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                    <svg id="iconSoundOff" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Oyun Göstergeleri (HUD) - Süre Kaldırıldı, Rozet İlerleme Eklendi -->
+        <div class="grid grid-cols-3 gap-2">
+            <!-- Kat -->
+            <div class="bg-white/90 backdrop-blur-sm border-2 border-lacivert/10 rounded-2xl py-1.5 px-2 text-center shadow-sm">
+                <div class="text-[10px] font-bold uppercase text-lacivert/60">Kat</div>
+                <div id="hudHeight" class="font-brand text-lg sm:text-xl font-bold text-lacivert">0</div>
+            </div>
+            <!-- Puan -->
+            <div class="bg-white/90 backdrop-blur-sm border-2 border-lacivert/10 rounded-2xl py-1.5 px-2 text-center shadow-sm">
+                <div class="text-[10px] font-bold uppercase text-lacivert/60">Puan</div>
+                <div id="hudScore" class="font-brand text-lg sm:text-xl font-bold text-kirmizi">0</div>
+            </div>
+            <!-- Paylaşılan Kutu -->
+            <div class="bg-yesil/15 backdrop-blur-sm border-2 border-yesil/35 rounded-2xl py-1.5 px-2 text-center shadow-sm">
+                <div class="text-[10px] font-bold uppercase text-yesil">Biri Ona</div>
+                <div id="hudShared" class="font-brand text-lg sm:text-xl font-bold text-yesil">0 📦</div>
+            </div>
+        </div>
+
+        <!-- Ödül & Rozet İlerleme Çubuğu -->
+        <div class="bg-white/90 border-2 border-lacivert/10 rounded-2xl px-3 py-1.5 shadow-sm">
+            <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-lacivert/80 mb-1">
+                <span id="nextRewardLabel">Sonraki Ödül: 5. Kat • İlk Kule Rozeti</span>
+                <span id="nextRewardCount" class="text-kirmizi font-extrabold">0 / 5</span>
+            </div>
+            <div class="w-full h-2 bg-lacivert/10 rounded-full overflow-hidden">
+                <div id="rewardProgressBar" class="h-full bg-gradient-to-r from-sari via-kirmizi to-yesil rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana Oyun Alanı (Canvas) -->
+    <main id="gameArea" class="relative z-10 flex-1 w-full max-w-2xl flex items-center justify-center cursor-pointer">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Yüzen Geri Bildirimler Container -->
+        <div id="feedbackLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Ödül Kutlama Bildirimi (Toast) -->
+        <div id="rewardToastContainer" class="absolute top-3 left-0 right-0 z-30 pointer-events-none"></div>
+
+        <!-- Alt Köşe Maskot: Canlı Ahşap Küp Arkadaş -->
+        <div id="mascotContainer" class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-20 pointer-events-none flex flex-col items-center">
+            <!-- Maskot Konuşma Balonu -->
+            <div id="mascotBubble" class="mb-1 px-2.5 py-1 bg-white border-2 border-lacivert rounded-xl text-[11px] font-bold text-lacivert shadow-sm opacity-0 transition-opacity duration-200 whitespace-nowrap">
+                Hadi başlayalım!
+            </div>
+            <div id="mascotSvgWrap" class="mascot-idle w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Altın Yaprak Tacı (20. Kat Ödülü) -->
+                    <g id="mascotCrown" class="hidden">
+                        <path d="M40 31L46 17L58 26L68 14L76 28L82 19L82 32H40Z" fill="#FFCC00" stroke="#1B2D5D" stroke-width="3" stroke-linejoin="round"/>
+                        <circle cx="46" cy="17" r="2.5" fill="#D85C30"/>
+                        <circle cx="68" cy="14" r="2.5" fill="#4C724D"/>
+                    </g>
+                    <!-- Filiz ve Sallanan Yaprak -->
+                    <g class="leaf-anim">
+                        <path d="M60 36C60 28 60 22 61 18" stroke="#1B2D5D" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M61 20C67 10 80 10 83 14C81 24 70 28 61 20Z" fill="#4C724D" stroke="#1B2D5D" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M64 19C68 17 73 16 76 15" stroke="#1B2D5D" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    <!-- Sol Kol -->
+                    <path class="arm-left" d="M26 68C14 70 10 80 16 84C20 87 26 80 28 76" fill="#E3B986" stroke="#1B2D5D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Sağ Kol (El Sallayan / Alkışlayan) -->
+                    <path class="arm-right arm-wave" d="M94 64C106 58 112 46 104 42C99 40 94 49 92 56" fill="#E3B986" stroke="#1B2D5D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Sol ve Sağ Ayak -->
+                    <rect x="38" y="92" width="14" height="14" rx="6" fill="#E3B986" stroke="#1B2D5D" stroke-width="4"/>
+                    <rect x="68" y="92" width="14" height="14" rx="6" fill="#E3B986" stroke="#1B2D5D" stroke-width="4"/>
+                    <!-- Ahşap Küp Gövde (3D Efektli) -->
+                    <path d="M30 38L44 28H92L78 38H30Z" fill="#F0CE9F" stroke="#1B2D5D" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M78 38L92 28V78L78 92V38Z" fill="#C89B65" stroke="#1B2D5D" stroke-width="4" stroke-linejoin="round"/>
+                    <rect x="26" y="38" width="54" height="54" rx="10" fill="#E3B986" stroke="#1B2D5D" stroke-width="4"/>
+                    <!-- Ahşap doku çizgileri -->
+                    <path d="M35 45C39 58 32 72 36 86" stroke="#C89B65" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                    <path d="M68 44C64 56 72 70 67 86" stroke="#C89B65" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                    <!-- Yüz İfadesi: Mutlu / Normal -->
+                    <g id="mascotFaceHappy">
+                        <circle cx="43" cy="63" r="3.8" fill="#1B2D5D"/>
+                        <circle cx="65" cy="63" r="3.8" fill="#1B2D5D"/>
+                        <circle cx="37" cy="69" r="3.5" fill="#D85C30" opacity="0.3"/>
+                        <circle cx="71" cy="69" r="3.5" fill="#D85C30" opacity="0.3"/>
+                        <path d="M48 69C51 74 57 74 60 69" stroke="#1B2D5D" stroke-width="3.2" stroke-linecap="round"/>
+                    </g>
+                    <!-- Yüz İfadesi: Endişeli / Titreyen (Dar blokta) -->
+                    <g id="mascotFaceNervous" class="hidden">
+                        <circle cx="43" cy="62" r="3.8" fill="#1B2D5D"/>
+                        <circle cx="65" cy="62" r="3.8" fill="#1B2D5D"/>
+                        <path d="M47 73Q50 70 53 73T59 73" stroke="#1B2D5D" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                        <path d="M74 48C76 52 78 55 75 57C72 55 74 52 74 48Z" fill="#34A853"/>
+                    </g>
+                    <!-- Yüz İfadesi: Şaşkın / Üzgün (Oyun bittiğinde) -->
+                    <g id="mascotFaceShock" class="hidden">
+                        <circle cx="43" cy="61" r="4.5" fill="#1B2D5D"/>
+                        <circle cx="65" cy="61" r="4.5" fill="#1B2D5D"/>
+                        <circle cx="44" cy="59.5" r="1.5" fill="#FFFFFF"/>
+                        <circle cx="66" cy="59.5" r="1.5" fill="#FFFFFF"/>
+                        <ellipse cx="54" cy="74" rx="5" ry="6" fill="#1B2D5D"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Sağ Alt: İpucu / Hızlı Bırakma Göstergesi -->
+        <div id="tapHint" class="hidden absolute bottom-4 right-4 z-20 pointer-events-none bg-white/85 border-2 border-lacivert/15 rounded-xl px-3 py-1.5 text-xs font-bold text-lacivert/80 shadow-sm">
+            Dokun veya <span class="px-1.5 py-0.5 bg-lacivert text-white rounded">Space</span>
+        </div>
+
+        <!-- Başlangıç Ekranı (Modal) -->
+        <div id="startOverlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-krem/70 backdrop-blur-[3px]">
+            <div class="w-full max-w-sm bg-white border-4 border-lacivert rounded-3xl p-6 text-center shadow-2xl">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sari/30 text-lacivert text-xs font-extrabold uppercase tracking-wider mb-3">
+                    <span>✨</span> Doğal Ahşap Oyuncak
+                </div>
+                <h2 class="font-brand text-3xl sm:text-4xl font-bold text-lacivert leading-tight mb-1">Denge Kulesi</h2>
+                <p class="text-sm font-semibold text-lacivert/75 mb-5">
+                    Ahşap blokları tam hizada üst üste bırak! <br>
+                    Her <strong>5 kat</strong> yükseldiğinde bir çocuğa daha neşe ulaşır.
+                </p>
+
+                <!-- Oyun Kuralları Özeti -->
+                <div class="bg-krem rounded-2xl p-3.5 mb-5 text-left space-y-2 border-2 border-lacivert/10">
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-lacivert">
+                        <span class="w-6 h-6 rounded-lg bg-mavi/20 flex items-center justify-center text-sm">♾️</span>
+                        <span><strong>Süre Yok:</strong> Blok düşene kadar özgürce yüksel!</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-lacivert">
+                        <span class="w-6 h-6 rounded-lg bg-sari/30 flex items-center justify-center text-sm">👆</span>
+                        <span><strong>Mekanik:</strong> Ekrana tıkla veya <strong>Boşluk</strong> tuşuna bas.</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-lacivert">
+                        <span class="w-6 h-6 rounded-lg bg-yesil/20 flex items-center justify-center text-sm">🏅</span>
+                        <span><strong>Ödüller:</strong> 5, 10, 15 ve 20. katta rozet ve sürpriz kod!</span>
+                    </div>
+                </div>
+
+                <!-- En Yüksek Skor -->
+                <div class="text-xs font-bold text-lacivert/60 mb-3">
+                    En Yüksek Skor: <span id="startBestScore" class="text-lacivert font-extrabold">0</span>
+                </div>
+
+                <button id="startBtn" class="btn-toy w-full py-3.5 rounded-2xl bg-lacivert text-white font-brand text-xl font-bold tracking-wide hover:bg-lacivert/95">
+                    OYUNU BAŞLAT 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- Oyun Sonu Ekranı (Ödül / Sonuç Modalı) -->
+        <div id="gameOverOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-krem/85 backdrop-blur-[4px]">
+            <div class="w-full max-w-sm bg-white border-4 border-lacivert rounded-3xl p-5 text-center shadow-2xl max-h-[92vh] overflow-y-auto">
+                <!-- Orijinal Marka Logosu (Oyun Sonu) -->
+                <div class="flex items-center justify-center gap-2 mb-2">
+                    <svg class="w-8 h-8" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M60 10L86 24L60 38L34 24L60 10Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M34 24L60 38V66L34 52V24Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M86 24L60 38V66L86 52V24Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M73 36L75.2 41.2L80.8 41.6L76.6 45.2L77.9 50.6L73 47.7L68.1 50.6L69.4 45.2L65.2 41.6L70.8 41.2L73 36Z" fill="#1B2D5D"/>
+                        <path d="M34 52L60 66L34 80L8 66L34 52Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M8 66L34 80V108L8 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M60 66L34 80V108L60 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <ellipse cx="21" cy="87" rx="7" ry="8" fill="#1B2D5D"/>
+                        <path d="M86 52L112 66L86 80L60 66L86 52Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M60 66L86 80V108L60 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M112 66L86 80V108L112 94V66Z" fill="#FAF5EB" stroke="#1B2D5D" stroke-width="6" stroke-linejoin="round"/>
+                        <path d="M99 77L106 94H92L99 77Z" fill="#1B2D5D"/>
+                    </svg>
+                    <div class="text-left leading-none">
+                        <div class="font-brand text-lg font-bold text-lacivert">Kutu Kutu</div>
+                        <div class="text-[8px] font-bold text-lacivert tracking-[0.2em]">AHŞAP OYUNCAK</div>
+                    </div>
+                </div>
+
+                <div id="endBadge" class="inline-block text-3xl mb-1">🎉</div>
+                <h2 id="endTitle" class="font-brand text-2xl sm:text-3xl font-bold text-lacivert mb-0.5">Harika İş!</h2>
+                <p id="endReason" class="text-[11px] font-bold uppercase tracking-wider text-kirmizi mb-3">Blok Düştü!</p>
+
+                <!-- Skor Kartları -->
+                <div class="grid grid-cols-3 gap-2 mb-3">
+                    <div class="bg-krem border-2 border-lacivert/10 rounded-2xl p-2">
+                        <div class="text-[10px] font-bold uppercase text-lacivert/60">Kat</div>
+                        <div id="endHeight" class="font-brand text-2xl font-bold text-lacivert">0</div>
+                    </div>
+                    <div class="bg-krem border-2 border-lacivert/10 rounded-2xl p-2">
+                        <div class="text-[10px] font-bold uppercase text-lacivert/60">Puan</div>
+                        <div id="endScore" class="font-brand text-2xl font-bold text-kirmizi">0</div>
+                    </div>
+                    <div class="bg-sari/20 border-2 border-sari rounded-2xl p-2">
+                        <div class="text-[10px] font-bold uppercase text-lacivert/70">Rekor</div>
+                        <div id="endBest" class="font-brand text-2xl font-bold text-lacivert">0</div>
+                    </div>
+                </div>
+
+                <!-- Kazanılan Rozetler -->
+                <div id="endBadgesContainer" class="mb-3 text-left">
+                    <div class="text-[10px] font-bold uppercase text-lacivert/60 mb-1.5 text-center">Kazanılan Rozetler</div>
+                    <div id="endBadgesList" class="flex flex-wrap items-center justify-center gap-1.5">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+
+                <!-- 15. Kat Sürpriz İndirim Kodu -->
+                <div id="discountCodeBox" class="hidden mb-3 p-3 rounded-2xl bg-sari/25 border-2 border-dashed border-sari text-center">
+                    <div class="text-[10px] font-extrabold uppercase text-lacivert/80 mb-1">🎁 Paylaşım Kahramanı Ödülün!</div>
+                    <div class="font-brand text-xl font-bold text-lacivert tracking-widest select-all">KUTUKUTU10</div>
+                    <div class="text-[10px] font-semibold text-lacivert/75 mt-0.5">%10 İndirim Kodu (Simülasyon)</div>
+                </div>
+
+                <!-- Sosyal Sorumluluk / Marka Mesajı -->
+                <div class="bg-yesil/15 border-2 border-yesil/35 rounded-2xl p-3 mb-4">
+                    <p id="endMessage" class="text-xs font-bold text-yesil leading-relaxed">
+                        Tebrikler! Senin kulen yükselirken, 1 çocuğa da neşe ulaştı. Biri sana, biri ona!
+                    </p>
+                </div>
+
+                <button id="restartBtn" class="btn-toy-green w-full py-3 rounded-2xl bg-mavi text-white font-brand text-xl font-bold tracking-wide hover:brightness-105">
+                    TEKRAR OYNA 🔄
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="relative z-10 pb-2 text-center">
+        <p class="text-[11px] font-semibold text-lacivert/50">Kutu Kutu Ahşap Oyuncak • Doğa Dostu &amp; Yapıcı Oyun</p>
+    </footer>
+
+    <script>
+        /**
+         * Kutu Kutu: Denge Kulesi
+         * Tek dosya, Web Audio API ses efektli, mobil uyumlu ahşap kule dikme oyunu.
+         */
+
+        // --- DOM Elemanları ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameArea = document.getElementById('gameArea');
+        const feedbackLayer = document.getElementById('feedbackLayer');
+        const rewardToastContainer = document.getElementById('rewardToastContainer');
+
+        const hudHeight = document.getElementById('hudHeight');
+        const hudScore = document.getElementById('hudScore');
+        const hudShared = document.getElementById('hudShared');
+        const nextRewardLabel = document.getElementById('nextRewardLabel');
+        const nextRewardCount = document.getElementById('nextRewardCount');
+        const rewardProgressBar = document.getElementById('rewardProgressBar');
+        const bonusBadgePill = document.getElementById('bonusBadgePill');
+
+        const startOverlay = document.getElementById('startOverlay');
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const startBestScore = document.getElementById('startBestScore');
+        const tapHint = document.getElementById('tapHint');
+
+        const endTitle = document.getElementById('endTitle');
+        const endReason = document.getElementById('endReason');
+        const endHeight = document.getElementById('endHeight');
+        const endScore = document.getElementById('endScore');
+        const endBest = document.getElementById('endBest');
+        const endMessage = document.getElementById('endMessage');
+        const endBadge = document.getElementById('endBadge');
+        const endBadgesList = document.getElementById('endBadgesList');
+        const discountCodeBox = document.getElementById('discountCodeBox');
+
+        const mascotSvgWrap = document.getElementById('mascotSvgWrap');
+        const mascotBubble = document.getElementById('mascotBubble');
+        const mascotFaceHappy = document.getElementById('mascotFaceHappy');
+        const mascotFaceNervous = document.getElementById('mascotFaceNervous');
+        const mascotFaceShock = document.getElementById('mascotFaceShock');
+        const mascotCrown = document.getElementById('mascotCrown');
+
+        const soundToggle = document.getElementById('soundToggle');
+        const iconSoundOn = document.getElementById('iconSoundOn');
+        const iconSoundOff = document.getElementById('iconSoundOff');
+
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playWoodClick() {
+            if (isMuted || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(240, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(95, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.09);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.09);
+            } catch (e) {}
+        }
+
+        function playPerfectChime() {
+            if (isMuted || !audioCtx) return;
+            try {
+                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.06);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.06 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + i * 0.06);
+                    osc.stop(audioCtx.currentTime + i * 0.06 + 0.26);
+                });
+            } catch (e) {}
+        }
+
+        function playGameOverSound() {
+            if (isMuted || !audioCtx) return;
+            try {
+                const notes = [330, 261.63, 196]; // E4, C4, G3
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.12);
+                    gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.12 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + i * 0.12);
+                    osc.stop(audioCtx.currentTime + i * 0.12 + 0.32);
+                });
+            } catch (e) {}
+        }
+
+        soundToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isMuted = !isMuted;
+            iconSoundOn.classList.toggle('hidden', isMuted);
+            iconSoundOff.classList.toggle('hidden', !isMuted);
+        });
+
+        // --- Oyun Sabitleri ve Durumu ---
+        const BEST_SCORE_KEY = 'kutukutu_denge_best_v2';
+        const BLOCK_COLORS = ['#E3B986', '#DCAC75', '#E8C496', '#D4A16A'];
+        const ICON_TYPES = ['star', 'circle', 'triangle'];
+        const PERFECT_TOLERANCE = 6; // piksel tolerans
+
+        // Rozet & Ödül Tanımları
+        const REWARDS = [
+            { floor: 5, id: 'first_tower', icon: '🥉', name: 'İlk Kule', desc: 'İlk oyuncak kutusu paylaşıldı!' },
+            { floor: 10, id: 'balance_master', icon: '⭐', name: 'Denge Ustası', desc: '2x Bonus Puan aktif!' },
+            { floor: 15, id: 'sharing_hero', icon: '🎁', name: 'Paylaşım Kahramanı', desc: 'KUTUKUTU10 kodu açıldı!' },
+            { floor: 20, id: 'natural_architect', icon: '👑', name: 'Doğal Mimar', desc: 'Altın Yaprak Tacı kazanıldı!' }
+        ];
+
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        let blockHeight = 34;
+
+        let state = 'start'; // 'start', 'playing', 'gameover'
+        let stack = [];
+        let fallingPieces = [];
+        let particles = [];
+        let currentBlock = null;
+        let cameraY = 0;
+        let targetCameraY = 0;
+
+        let score = 0;
+        let scoreMultiplier = 1;
+        let bestScore = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10);
+        let lastFrameTime = 0;
+        let perfectStreak = 0;
+        let sharedCount = 0;
+        let unlockedRewards = new Set();
+        let bubbleTimeout = null;
+
+        startBestScore.textContent = bestScore;
+
+        // --- Boyutlandırma (Responsive Canvas) ---
+        function resizeCanvas() {
+            const rect = gameArea.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            canvas.width = canvasWidth * dpr;
+            canvas.height = canvasHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            blockHeight = Math.max(28, Math.min(40, Math.floor(canvasHeight * 0.068)));
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // --- Maskot Tepkileri ---
+        function setMascotMood(mood, text = '') {
+            mascotSvgWrap.classList.remove('mascot-idle', 'mascot-jump', 'mascot-clap', 'mascot-nervous', 'mascot-sad', 'clapping');
+            mascotFaceHappy.classList.add('hidden');
+            mascotFaceNervous.classList.add('hidden');
+            mascotFaceShock.classList.add('hidden');
+            void mascotSvgWrap.offsetWidth; // reflow
+
+            if (mood === 'jump') {
+                mascotFaceHappy.classList.remove('hidden');
+                mascotSvgWrap.classList.add('mascot-jump');
+                setTimeout(() => {
+                    if (state === 'playing') checkIdleOrNervous();
+                }, 650);
+            } else if (mood === 'clap') {
+                mascotFaceHappy.classList.remove('hidden');
+                mascotSvgWrap.classList.add('mascot-clap', 'clapping');
+                setTimeout(() => {
+                    if (state === 'playing') checkIdleOrNervous();
+                }, 1300);
+            } else if (mood === 'nervous') {
+                mascotFaceNervous.classList.remove('hidden');
+                mascotSvgWrap.classList.add('mascot-nervous');
+            } else if (mood === 'shock') {
+                mascotFaceShock.classList.remove('hidden');
+                mascotSvgWrap.classList.add('mascot-sad');
+            } else {
+                mascotFaceHappy.classList.remove('hidden');
+                mascotSvgWrap.classList.add('mascot-idle');
+            }
+
+            if (text) {
+                mascotBubble.textContent = text;
+                mascotBubble.classList.remove('opacity-0');
+                clearTimeout(bubbleTimeout);
+                bubbleTimeout = setTimeout(() => {
+                    mascotBubble.classList.add('opacity-0');
+                }, 1500);
+            }
+        }
+
+        function checkIdleOrNervous() {
+            if (stack.length > 0 && stack[0].w > 0 && stack[stack.length - 1].w < stack[0].w * 0.42) {
+                setMascotMood('nervous', 'Dikkat! Çok dar!');
+            } else {
+                setMascotMood('idle');
+            }
+        }
+
+        function showRewardToast(reward) {
+            const el = document.createElement('div');
+            el.className = 'reward-toast absolute left-1/2 top-0 bg-white border-3 border-sari rounded-2xl px-4 py-2 shadow-xl flex items-center gap-2.5 whitespace-nowrap';
+            el.innerHTML = `<span class="text-2xl">${reward.icon}</span><div class="text-left"><div class="font-brand text-sm font-bold text-lacivert">${reward.name} Açıldı!</div><div class="text-[10px] font-bold text-yesil">${reward.desc}</div></div>`;
+            rewardToastContainer.appendChild(el);
+            setTimeout(() => el.remove(), 2650);
+        }
+
+        // --- Yüzen Yazı Efekti ---
+        function showFloatingText(text, x, y, color = '#1B2D5D') {
+            const el = document.createElement('div');
+            el.className = 'floating-text absolute font-brand font-bold text-xl sm:text-2xl drop-shadow-sm whitespace-nowrap';
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.color = color;
+            el.textContent = text;
+            feedbackLayer.appendChild(el);
+            setTimeout(() => el.remove(), 950);
+        }
+
+        // --- Parçacık Sistemi (Yaprak, Yıldız ve Kalp) ---
+        function spawnParticles(x, y, count = 16, includeHearts = false) {
+            const palette = ['#4C724D', '#E19F37', '#D85C30', '#34A853'];
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1.8 + Math.random() * 4.5;
+                let shape = i % 2 === 0 ? 'star' : 'leaf';
+                if (includeHearts && i % 3 === 0) shape = 'heart';
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.6,
+                    size: 5 + Math.random() * 6,
+                    color: shape === 'heart' ? '#D85C30' : palette[i % palette.length],
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.25,
+                    life: 1,
+                    decay: 0.016 + Math.random() * 0.014,
+                    shape
+                });
+            }
+        }
+
+        // --- Oyunu Başlat ---
+        function startGame() {
+            initAudio();
+            state = 'playing';
+            score = 0;
+            scoreMultiplier = 1;
+            perfectStreak = 0;
+            sharedCount = 0;
+            unlockedRewards = new Set();
+            fallingPieces = [];
+            particles = [];
+            cameraY = 0;
+            targetCameraY = 0;
+            mascotCrown.classList.add('hidden');
+            bonusBadgePill.classList.add('hidden');
+            rewardToastContainer.innerHTML = '';
+
+            const baseWidth = Math.min(200, canvasWidth * 0.48);
+            const baseY = canvasHeight - 75;
+
+            stack = [{
+                x: (canvasWidth - baseWidth) / 2,
+                y: baseY,
+                w: baseWidth,
+                h: blockHeight + 8,
+                color: '#1B2D5D',
+                isBase: true,
+                icon: 'star'
+            }];
+
+            spawnNextBlock();
+            updateHUD();
+            setMascotMood('idle', 'Hadi dikelim!');
+
+            startOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            tapHint.classList.remove('hidden');
+            lastFrameTime = performance.now();
+        }
+
+        function spawnNextBlock() {
+            const top = stack[stack.length - 1];
+            const index = stack.length;
+            const speed = Math.min(440, 175 + index * 14);
+            const dir = Math.random() < 0.5 ? 1 : -1;
+
+            currentBlock = {
+                x: dir === 1 ? -top.w * 0.4 : canvasWidth - top.w * 0.6,
+                y: top.y - blockHeight,
+                w: top.w,
+                h: blockHeight,
+                vx: speed * dir,
+                color: BLOCK_COLORS[index % BLOCK_COLORS.length],
+                icon: ICON_TYPES[index % ICON_TYPES.length]
+            };
+
+            // Kamerayı yukarı kaydır
+            const desiredTopY = canvasHeight * 0.58;
+            if (top.y < desiredTopY) {
+                targetCameraY = desiredTopY - top.y;
+            }
+        }
+
+        function updateHUD() {
+            const floors = Math.max(0, stack.length - 1);
+            hudHeight.textContent = floors;
+            hudScore.textContent = score;
+            hudShared.textContent = `${sharedCount} 📦`;
+
+            // Sonraki ödül ilerleme çubuğu
+            const nextReward = REWARDS.find((r) => floors < r.floor);
+            if (nextReward) {
+                const prevFloor = REWARDS.filter((r) => r.floor < nextReward.floor).pop()?.floor || 0;
+                const progress = ((floors - prevFloor) / (nextReward.floor - prevFloor)) * 100;
+                nextRewardLabel.textContent = `Sonraki: ${nextReward.floor}. Kat • ${nextReward.name}`;
+                nextRewardCount.textContent = `${floors} / ${nextReward.floor}`;
+                rewardProgressBar.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+            } else {
+                nextRewardLabel.textContent = '👑 Tüm Rozetler Kazanıldı! Doğal Mimar!';
+                nextRewardCount.textContent = `${floors} Kat`;
+                rewardProgressBar.style.width = '100%';
+            }
+        }
+
+        // --- Blok Bırakma Mekaniği ---
+        function dropBlock() {
+            if (state !== 'playing' || !currentBlock) return;
+            initAudio();
+
+            const prev = stack[stack.length - 1];
+            const curr = currentBlock;
+            const diff = curr.x - prev.x;
+            const absDiff = Math.abs(diff);
+
+            // Tamamen ıskalama kontrolü
+            if (absDiff >= prev.w) {
+                fallingPieces.push({
+                    x: curr.x,
+                    y: curr.y,
+                    w: curr.w,
+                    h: curr.h,
+                    vx: curr.vx * 0.25,
+                    vy: 1,
+                    rot: 0,
+                    rotSpeed: curr.vx > 0 ? 0.06 : -0.06,
+                    color: curr.color,
+                    icon: curr.icon
+                });
+                currentBlock = null;
+                endGame('Blok Boşa Düştü!');
+                return;
+            }
+
+            // Tam İsabet kontrolü
+            if (absDiff <= PERFECT_TOLERANCE) {
+                curr.x = prev.x;
+                curr.w = prev.w;
+                perfectStreak++;
+                const pts = 2 * scoreMultiplier;
+                score += pts;
+                playPerfectChime();
+                spawnParticles(curr.x + curr.w / 2, curr.y + cameraY, 20, true);
+                showFloatingText(`Tam İsabet! +${pts}`, curr.x + curr.w / 2, curr.y + cameraY - 12, '#4C724D');
+                setMascotMood('jump', perfectStreak > 1 ? `Harika x${perfectStreak}!` : 'Tam isabet! ❤️');
+            } else {
+                // Kenardan kesilme
+                perfectStreak = 0;
+                const overlapW = prev.w - absDiff;
+                const cutW = absDiff;
+                let cutX = 0;
+
+                if (diff < 0) {
+                    cutX = curr.x;
+                    curr.x = prev.x;
+                } else {
+                    cutX = prev.x + prev.w;
+                }
+                curr.w = overlapW;
+                const pts = 1 * scoreMultiplier;
+                score += pts;
+
+                fallingPieces.push({
+                    x: cutX,
+                    y: curr.y,
+                    w: cutW,
+                    h: curr.h,
+                    vx: diff < 0 ? -1.8 : 1.8,
+                    vy: -1.2,
+                    rot: 0,
+                    rotSpeed: diff < 0 ? -0.07 : 0.07,
+                    color: curr.color,
+                    icon: null
+                });
+
+                playWoodClick();
+                showFloatingText(`+${pts}`, curr.x + curr.w / 2, curr.y + cameraY - 8, '#1B2D5D');
+                if (curr.w < stack[0].w * 0.42) {
+                    setMascotMood('nervous', 'Dikkat! Çok dar!');
+                } else {
+                    setMascotMood('idle', 'Süper gidiyorsun!');
+                }
+            }
+
+            stack.push(curr);
+
+            // Her 5 katta bir "Biri Ona" paylaşılan kutu sayısını artır
+            const floors = stack.length - 1;
+            const newShared = Math.floor(floors / 5);
+            if (newShared > sharedCount) {
+                sharedCount = newShared;
+                showFloatingText('🎁 +1 Biri Ona!', canvasWidth / 2, canvasHeight * 0.28, '#D85C30');
+            }
+
+            // Rozet & Ödül Kontrolü
+            REWARDS.forEach((reward) => {
+                if (floors >= reward.floor && !unlockedRewards.has(reward.id)) {
+                    unlockedRewards.add(reward.id);
+                    showRewardToast(reward);
+                    playPerfectChime();
+                    spawnParticles(canvasWidth / 2, canvasHeight * 0.35, 26, true);
+                    setMascotMood('clap', `${reward.name}! 👏`);
+
+                    if (reward.id === 'balance_master') {
+                        scoreMultiplier = 2;
+                        bonusBadgePill.classList.remove('hidden');
+                    } else if (reward.id === 'natural_architect') {
+                        mascotCrown.classList.remove('hidden');
+                    }
+                }
+            });
+
+            updateHUD();
+            spawnNextBlock();
+        }
+
+        // --- Oyun Bitişi ---
+        function endGame(reason) {
+            state = 'gameover';
+            currentBlock = null;
+            playGameOverSound();
+            setMascotMood('shock', 'Ayy, bitti!');
+            tapHint.classList.add('hidden');
+
+            const floors = Math.max(0, stack.length - 1);
+            const isNewBest = score > bestScore;
+            if (isNewBest) {
+                bestScore = score;
+                localStorage.setItem(BEST_SCORE_KEY, String(bestScore));
+                startBestScore.textContent = bestScore;
+            }
+
+            const gifted = Math.max(sharedCount, floors > 0 ? 1 : 0);
+
+            endReason.textContent = reason;
+            endHeight.textContent = floors;
+            endScore.textContent = score;
+            endBest.textContent = bestScore;
+
+            if (isNewBest && score > 0) {
+                endTitle.textContent = 'Yeni Rekor!';
+                endBadge.textContent = '🏆';
+            } else if (floors >= 10) {
+                endTitle.textContent = 'Muhteşem Kule!';
+                endBadge.textContent = '🌟';
+            } else {
+                endTitle.textContent = 'Harika Deneme!';
+                endBadge.textContent = '🎉';
+            }
+
+            endMessage.innerHTML = floors > 0
+                ? `Tebrikler! Senin kulen yükselirken, <strong>${gifted} çocuğa</strong> da neşe ulaştı. <em>Biri sana, biri ona!</em>`
+                : `Tekrar dene ve ilk bloğunu yerleştirerek <strong>Biri sana, biri ona</strong> neşesini başlat!`;
+
+            // Kazanılan Rozetleri Göster
+            endBadgesList.innerHTML = '';
+            if (unlockedRewards.size === 0) {
+                endBadgesList.innerHTML = '<span class="text-xs font-semibold text-lacivert/55">Henüz rozet açılmadı (5. katta başlar)</span>';
+            } else {
+                REWARDS.forEach((r) => {
+                    if (unlockedRewards.has(r.id)) {
+                        const chip = document.createElement('span');
+                        chip.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-krem border-2 border-lacivert/15 text-[11px] font-bold text-lacivert';
+                        chip.textContent = `${r.icon} ${r.name}`;
+                        endBadgesList.appendChild(chip);
+                    }
+                });
+            }
+
+            // 15. Kat İndirim Kodu Gösterimi
+            discountCodeBox.classList.toggle('hidden', !unlockedRewards.has('sharing_hero'));
+
+            setTimeout(() => {
+                gameOverOverlay.classList.remove('hidden');
+            }, 400);
+        }
+
+        // --- Çizim Yardımcıları ---
+        function drawIcon(type, cx, cy, size, color) {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.translate(cx, cy);
+            if (type === 'star') {
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const outer = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                    const inner = outer + Math.PI / 5;
+                    ctx.lineTo(Math.cos(outer) * size, Math.sin(outer) * size);
+                    ctx.lineTo(Math.cos(inner) * (size * 0.45), Math.sin(inner) * (size * 0.45));
+                }
+                ctx.closePath();
+                ctx.fill();
+            } else if (type === 'circle') {
+                ctx.beginPath();
+                ctx.arc(0, 0, size * 0.85, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'triangle') {
+                ctx.beginPath();
+                ctx.moveTo(0, -size * 0.9);
+                ctx.lineTo(size * 0.9, size * 0.75);
+                ctx.lineTo(-size * 0.9, size * 0.75);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawBlock(b, yOffset) {
+            const x = b.x;
+            const y = b.y + yOffset;
+            const w = b.w;
+            const h = b.h;
+            const r = Math.min(7, h * 0.25, w * 0.25);
+
+            ctx.save();
+            // Hafif alt gölge
+            ctx.fillStyle = 'rgba(27, 45, 93, 0.12)';
+            roundRect(ctx, x, y + 4, w, h, r);
+            ctx.fill();
+
+            // Ana blok gövdesi
+            ctx.fillStyle = b.color;
+            roundRect(ctx, x, y, w, h, r);
+            ctx.fill();
+
+            // Üst ahşap parlaklığı
+            if (!b.isBase) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                roundRect(ctx, x + 2, y + 2, Math.max(0, w - 4), h * 0.28, r * 0.6);
+                ctx.fill();
+            }
+
+            // Kenarlık
+            ctx.strokeStyle = '#1B2D5D';
+            ctx.lineWidth = 2.5;
+            roundRect(ctx, x, y, w, h, r);
+            ctx.stroke();
+
+            // Ortadaki minimal şekil ikonu (sadece yeterince genişse)
+            if (b.icon && w >= 28) {
+                const iconColor = b.isBase ? '#FFCC00' : 'rgba(27, 45, 93, 0.78)';
+                drawIcon(b.icon, x + w / 2, y + h / 2, Math.min(8, h * 0.26, w * 0.22), iconColor);
+            }
+            ctx.restore();
+        }
+
+        function roundRect(context, x, y, w, h, r) {
+            if (w <= 0 || h <= 0) return;
+            context.beginPath();
+            context.moveTo(x + r, y);
+            context.lineTo(x + w - r, y);
+            context.quadraticCurveTo(x + w, y, x + w, y + r);
+            context.lineTo(x + w, y + h - r);
+            context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            context.lineTo(x + r, y + h);
+            context.quadraticCurveTo(x, y + h, x, y + h - r);
+            context.lineTo(x, y + r);
+            context.quadraticCurveTo(x, y, x + r, y);
+            context.closePath();
+        }
+
+        // --- Ana Oyun Döngüsü ---
+        function gameLoop(timestamp) {
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000 || 0.016);
+            lastFrameTime = timestamp;
+
+            // Güncelleme (Süre sınırı yok)
+            if (state === 'playing' && currentBlock) {
+                currentBlock.x += currentBlock.vx * dt;
+                const minX = 12;
+                const maxX = canvasWidth - currentBlock.w - 12;
+                if (currentBlock.x <= minX) {
+                    currentBlock.x = minX;
+                    currentBlock.vx = Math.abs(currentBlock.vx);
+                } else if (currentBlock.x >= maxX) {
+                    currentBlock.x = maxX;
+                    currentBlock.vx = -Math.abs(currentBlock.vx);
+                }
+            }
+
+            // Yumuşak kamera geçişi
+            cameraY += (targetCameraY - cameraY) * 0.12;
+
+            // Düşen kesilmiş parçalar
+            for (let i = fallingPieces.length - 1; i >= 0; i--) {
+                const p = fallingPieces[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.45;
+                p.rot += p.rotSpeed;
+                if (p.y + cameraY > canvasHeight + 120) {
+                    fallingPieces.splice(i, 1);
+                }
+            }
+
+            // Parçacıklar
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.18;
+                pt.rotation += pt.rotSpeed;
+                pt.life -= pt.decay;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            // Çizim
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            // Zemin çizgisi
+            const groundY = (stack.length > 0 ? stack[0].y + stack[0].h : canvasHeight - 40) + cameraY;
+            if (groundY < canvasHeight + 20) {
+                ctx.fillStyle = '#E6DFCE';
+                ctx.fillRect(0, groundY, canvasWidth, canvasHeight - groundY + 40);
+                ctx.strokeStyle = '#1B2D5D';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(0, groundY);
+                ctx.lineTo(canvasWidth, groundY);
+                ctx.stroke();
+            }
+
+            // Kulenin blokları
+            stack.forEach((b) => drawBlock(b, cameraY));
+
+            // Düşen parçalar
+            fallingPieces.forEach((p) => {
+                ctx.save();
+                ctx.translate(p.x + p.w / 2, p.y + cameraY + p.h / 2);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                roundRect(ctx, -p.w / 2, -p.h / 2, p.w, p.h, 4);
+                ctx.fill();
+                ctx.strokeStyle = '#1B2D5D';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Hareketli üst blok ve ipucu çizgisi
+            if (currentBlock && state === 'playing') {
+                // Hafif hizalama kılavuz çizgisi
+                const prev = stack[stack.length - 1];
+                ctx.save();
+                ctx.setLineDash([4, 6]);
+                ctx.strokeStyle = 'rgba(27, 45, 93, 0.2)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(prev.x + prev.w / 2, currentBlock.y + currentBlock.h + cameraY);
+                ctx.lineTo(prev.x + prev.w / 2, prev.y + cameraY);
+                ctx.stroke();
+                ctx.restore();
+
+                drawBlock(currentBlock, cameraY);
+            }
+
+            // Parçacık çizimi
+            particles.forEach((pt) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.translate(pt.x, pt.y);
+                ctx.rotate(pt.rotation);
+                ctx.fillStyle = pt.color;
+                if (pt.shape === 'leaf') {
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, pt.size, pt.size * 0.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (pt.shape === 'heart') {
+                    const s = pt.size * 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s);
+                    ctx.bezierCurveTo(-s * 1.5, -s * 0.5, -s * 1.2, -s * 1.8, 0, -s * 0.6);
+                    ctx.bezierCurveTo(s * 1.2, -s * 1.8, s * 1.5, -s * 0.5, 0, s);
+                    ctx.fill();
+                } else {
+                    drawIcon('star', 0, 0, pt.size, pt.color);
+                }
+                ctx.restore();
+            });
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- Etkileşimler ---
+        gameArea.addEventListener('pointerdown', (e) => {
+            if (state === 'playing') {
+                e.preventDefault();
+                dropBlock();
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                if (state === 'playing') {
+                    dropBlock();
+                } else if (state === 'start') {
+                    startGame();
+                } else if (state === 'gameover' && !gameOverOverlay.classList.contains('hidden')) {
+                    startGame();
+                }
+            }
+        });
+
+        startBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startGame();
+        });
+
+        restartBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startGame();
+        });
+
+        // Başlangıçta döngüyü başlat
+        window.onload = function () {
+            resizeCanvas();
+            lastFrameTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
